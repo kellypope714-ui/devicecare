@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="manifest" href="manifest.json"> 
+<title>DeviceCare</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Antic+Didone&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* -----------------------------------------------------------
+   COLOR TOKENS (YOUR VALUES)
+----------------------------------------------------------- */
+:root {
+  --clr-dark-a0: #2C1414;
+  --clr-light-a0: #f2f2d5;
+
+  --clr-surface-a0: #2c2c2c;
+  --clr-surface-a10: #404040;
+  --clr-surface-a20: #555555;
+  --clr-surface-a30: #6b6b6b;
+  --clr-surface-a40: #828282;
+  --clr-surface-a50: #9a9a9a;
+  --clr-surface-a60: #b2b2b2;
+  --clr-surface-a70: #cbcbcb;
+
+  --clr-primary-a0: #ff0075;
+  --clr-primary-a10: #ff4483;
+  --clr-primary-a20: #ff6491;
+  --clr-primary-a30: #ff7ea0;
+  --clr-primary-a40: #ff96af;
+  --clr-primary-a50: #ffacbf;
+  --clr-primary-a60: #ffc1ce;
+
+  --radius: 16px;
+  --transition: 0.25s ease;
+}
+
+/* -----------------------------------------------------------
+   DARK / LIGHT MODE
+----------------------------------------------------------- */
+body {
+  margin: 0;
+  font-family: "Karla", sans-serif;
+  background: var(--clr-surface-a0);
+  color: var(--clr-light-a0);
+  transition: background var(--transition), color var(--transition);
+}
+
+body.light {
+  background: var(--clr-light-a0);
+  color: var(--clr-dark-a0);
+}
+
+/* -----------------------------------------------------------
+   ELEVATION SYSTEM (NUMERIC)
+----------------------------------------------------------- */
+.elevation-1 {
+  background: var(--clr-surface-a10);
+  border: 1px solid var(--clr-surface-a20);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+}
+
+.elevation-2 {
+  background: var(--clr-surface-a20);
+  border: 1px solid var(--clr-surface-a30);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.28);
+}
+
+.elevation-3 {
+  background: var(--clr-surface-a30);
+  border: 1px solid var(--clr-surface-a40);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.32);
+}
+
+.elevation-4 {
+  background: var(--clr-surface-a40);
+  border: 1px solid var(--clr-surface-a50);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.36);
+}
+
+.elevation-5 {
+  background: var(--clr-surface-a50);
+  border: 1px solid var(--clr-surface-a60);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.40);
+}
+
+/* -----------------------------------------------------------
+   WIDGET CONTAINER
+----------------------------------------------------------- */
+.widget {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 16px;
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+/* -----------------------------------------------------------
+   TABS
+----------------------------------------------------------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: "Antic Didone", serif;
+  transition: var(--transition);
+}
+
+.tab.active {
+  background: var(--clr-primary-a0);
+  color: white;
+  box-shadow: 0 4px 10px rgba(255,0,117,0.4);
+}
+
+/* -----------------------------------------------------------
+   PROGRESS BAR
+----------------------------------------------------------- */
+.progress-container {
+  width: 100%;
+  height: 10px;
+  background: var(--clr-surface-a20);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 12px 0 20px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--clr-primary-a0);
+  transition: width 0.3s ease;
+}
+
+/* -----------------------------------------------------------
+   ACCORDION ITEMS
+----------------------------------------------------------- */
+.item {
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(255,0,117,0.25);
+}
+
+.item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--clr-primary-a0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.checkbox.checked {
+  background: var(--clr-primary-a0);
+  box-shadow: 0 0 12px var(--clr-primary-a40);
+}
+
+.checkbox.checked::after {
+  content: "✔";
+  color: white;
+  font-size: 14px;
+}
+
+.instructions {
+  margin-top: 10px;
+  display: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.item.open .instructions {
+  display: block;
+}
+
+/* -----------------------------------------------------------
+   RESET BUTTON
+----------------------------------------------------------- */
+.reset-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  border-radius: var(--radius);
+  background: var(--clr-primary-a0);
+  color: white;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.reset-btn:hover {
+  background: var(--clr-primary-a20);
+}
+
+/* -----------------------------------------------------------
+   DARK/LIGHT MODE TOGGLE
+----------------------------------------------------------- */
+.mode-toggle {
+  margin-top: 20px;
+  text-align: center;
+  cursor: pointer;
+  font-family: "Antic Didone", serif;
+  padding: 8px;
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+.mode-toggle:hover {
+  background: var(--clr-surface-a20);
+}
+</style>
+</head>
+
+<body>
+<div class="widget elevation-3">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="daily">Daily</div>
+    <div class="tab" data-tab="weekly">Weekly</div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-container elevation-1">
+    <div class="progress-bar"></div>
+  </div>
+
+  <!-- TASK LISTS -->
+  <div id="daily" class="task-list">
+    <!-- DAILY TASKS WILL BE INJECTED BY JS -->
+  </div>
+
+  <div id="weekly" class="task-list" style="display:none;">
+    <!-- WEEKLY TASKS WILL BE INJECTED BY JS -->
+  </div>
+
+  <!-- RESET BUTTON -->
+  <button class="reset-btn">Reset Checklist</button>
+
+  <!-- MODE TOGGLE -->
+  <div class="mode-toggle">Toggle Dark / Light Mode</div>
+
+</div>
+
+<script>
+/* -----------------------------------------------------------
+   TASK DATA
+----------------------------------------------------------- */
+const dailyTasks = [
+  {
+    title: "Close all background apps",
+    instructions: "Swipe up and hold → Tap Close All."
+  },
+  {
+    title: "Clear Firefox cache",
+    instructions: "Firefox → Three dots → History → Clear browsing data → Cache only."
+  },
+  {
+    title: "Delete unneeded screenshots/exports",
+    instructions: "Files app → Downloads → Delete unnecessary files."
+  },
+  {
+    title: "Check storage bar",
+    instructions: "Settings → Storage → Ensure you have enough free space."
+  },
+  {
+    title: "Restart glitchy apps",
+    instructions: "Settings → Apps → [App] → Force Stop → Reopen."
+  },
+  {
+    title: "Check Wi‑Fi stability",
+    instructions: "Ensure Wi‑Fi is connected and stable."
+  },
+  {
+    title: "Clear notifications",
+    instructions: "Swipe down → Clear irrelevant notifications."
+  }
+];
+
+const weeklyTasks = [
+  {
+    title: "Restart the tablet",
+    instructions: "Hold power → Restart → Wait for home screen to fully load."
+  },
+  {
+    title: "Close all background apps",
+    instructions: "Swipe up and hold → Close All → Force Stop glitchy apps."
+  },
+  {
+    title: "Clear app cache",
+    instructions: "Settings → Apps → See all apps → [App] → Storage & cache → Clear cache."
+  },
+  {
+    title: "Clean Downloads & old files",
+    instructions: "Files → Downloads → Delete temp files → Move large items to SD card."
+  },
+  {
+    title: "Browser cleanup",
+    instructions: "Firefox → Three dots → History → Clear browsing data → Cache only."
+  },
+  {
+    title: "Restart main work apps",
+    instructions: "Settings → Apps → [App] → Force Stop → Reopen."
+  },
+  {
+    title: "Check battery usage",
+    instructions: "Settings → Battery → Battery usage → Look for unusual drain."
+  },
+  {
+    title: "SD card health check",
+    instructions: "Settings → Storage → Confirm SD card mounted and healthy."
+  },
+  {
+    title: "Home screen cleanup",
+    instructions: "Long‑press icons → Remove → Reorganize folders."
+  },
+  {
+    title: "Optional physical care",
+    instructions: "Wipe screen → Check charging port → Ensure case isn’t trapping heat."
+  }
+];
+
+/* -----------------------------------------------------------
+   RENDER TASKS
+----------------------------------------------------------- */
+function renderTasks(listId, tasks) {
+  const container = document.getElementById(listId);
+  container.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const item = document.createElement("div");
+    item.className = "item elevation-2";
+    item.dataset.index = index;
+
+    item.innerHTML = `
+      <div class="item-header">
+        <div>${task.title}</div>
+        <div class="checkbox"></div>
+      </div>
+      <div class="instructions">${task.instructions}</div>
+    `;
+
+    container.appendChild(item);
+  });
+}
+
+renderTasks("daily", dailyTasks);
+renderTasks("weekly", weeklyTasks);
+
+/* -----------------------------------------------------------
+   TAB SWITCHING
+----------------------------------------------------------- */
+const tabs = document.querySelectorAll(".tab");
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelector(".tab.active").classList.remove("active");
+    tab.classList.add("active");
+
+    const selected = tab.dataset.tab;
+    document.querySelectorAll(".task-list").forEach(list => {
+      list.style.display = list.id === selected ? "block" : "none";
+    });
+
+    updateProgress();
+  });
+});
+
+/* -----------------------------------------------------------
+   ACCORDION + CHECKBOXES + LOCAL STORAGE
+----------------------------------------------------------- */
+document.addEventListener("click", e => {
+  const item = e.target.closest(".item");
+  if (!item) return;
+
+  // Toggle accordion
+  item.classList.toggle("open");
+
+  // Toggle checkbox
+  const checkbox = item.querySelector(".checkbox");
+  checkbox.classList.toggle("checked");
+
+  saveState();
+  updateProgress();
+});
+
+/* -----------------------------------------------------------
+   SAVE / LOAD STATE
+----------------------------------------------------------- */
+function saveState() {
+  const state = {
+    daily: getState("daily"),
+    weekly: getState("weekly"),
+    mode: document.body.classList.contains("light") ? "light" : "dark"
+  };
+  localStorage.setItem("widgetState", JSON.stringify(state));
+}
+
+function getState(listId) {
+  return [...document.querySelectorAll(`#${listId} .checkbox`)]
+    .map(box => box.classList.contains("checked"));
+}
+
+function loadState() {
+  const saved = JSON.parse(localStorage.getItem("widgetState"));
+  if (!saved) return;
+
+  ["daily", "weekly"].forEach(listId => {
+    const boxes = document.querySelectorAll(`#${listId} .checkbox`);
+    saved[listId].forEach((checked, i) => {
+      if (checked) boxes[i].classList.add("checked");
+    });
+  });
+
+  if (saved.mode === "light") document.body.classList.add("light");
+
+  updateProgress();
+}
+
+loadState();
+
+/* -----------------------------------------------------------
+   PROGRESS BAR
+----------------------------------------------------------- */
+function updateProgress() {
+  const activeTab = document.querySelector(".tab.active").dataset.tab;
+  const boxes = document.querySelectorAll(`#${activeTab} .checkbox`);
+  const checked = [...boxes].filter(b => b.classList.contains("checked")).length;
+  const percent = (checked / boxes.length) * 100;
+
+  document.querySelector(".progress-bar").style.width = percent + "%";
+}
+
+/* -----------------------------------------------------------
+   RESET BUTTON
+----------------------------------------------------------- */
+document.querySelector(".reset-btn").addEventListener("click", () => {
+  const activeTab = document.querySelector(".tab.active").dataset.tab;
+  document.querySelectorAll(`#${activeTab} .checkbox`).forEach(box => {
+    box.classList.remove("checked");
+  });
+  updateProgress();
+  saveState();
+});
+
+/* -----------------------------------------------------------
+   DARK / LIGHT MODE TOGGLE
+----------------------------------------------------------- */
+document.querySelector(".mode-toggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  saveState();
+});
+</script>
+
+</body>
+</html>
